@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-noel-red: #b91c1c;
+  --color-noel-green: #14532d;
+  --color-noel-gold: #fbbf24;
+  --color-noel-cream: #fffaf0;
+}
+
+html {
+  background: #14532d;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  background:
+    radial-gradient(circle at 20% 0%, rgba(220, 38, 38, 0.65), transparent 55%),
+    radial-gradient(circle at 90% 10%, rgba(251, 191, 36, 0.2), transparent 40%),
+    linear-gradient(160deg, #7f1d1d 0%, #14532d 55%, #052e16 100%);
+  background-attachment: fixed;
+  color: #fffaf0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes snow {
+  from { transform: translateY(-10vh) rotate(0deg); }
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.7) rotate(-8deg); }
+  70% { opacity: 1; transform: scale(1.08) rotate(3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.pop-in { animation: pop-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+
+@keyframes pulse-glow {
+  0%, 100% { text-shadow: 0 0 14px rgba(251, 191, 36, 0.5); }
+  50% { text-shadow: 0 0 34px rgba(251, 191, 36, 0.95); }
+}
+
+.pulse-glow { animation: pulse-glow 1.4s ease-in-out infinite; }

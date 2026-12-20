@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function roomRef(r) {
+      return /databases/$(database)/documents/rooms/$(r);
+    }
+
+    function claimRef(r, k) {
+      return /databases/$(database)/documents/rooms/$(r)/nameClaims/$(k);
+    }
+
+    function isAdmin(r) {
+      return signedIn() && get(roomRef(r)).data.adminUid == request.auth.uid;
+    }
+
+    match /rooms/{r} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.phase == 'config'
+        && request.resource.data.accessCode is string
+        && request.resource.data.accessCode.size() == 6;
+      allow update: if isAdmin(r)
+        && resource.data.phase != 'finished'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'phase', 'currentPerformanceId'
+        ]);
+      allow delete: if false;
+
+      match /participants/{uid} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && uid == request.auth.uid
+          && get(roomRef(r)).data.phase == 'lobby'
+          && get(claimRef(r, request.resource.data.nameKey)).data.participantId == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.active == true;
+        allow update: if isAdmin(r)
+          && get(roomRef(r)).data.phase == 'lobby'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name', 'nameKey', 'active'
+          ]);
+        allow delete: if false;
+      }
+
+      match /nameClaims/{nameKey} {
+        allow read: if false;
+        allow create: if signedIn()
+          && get(roomRef(r)).data.phase == 'lobby'
+          && !exists(claimRef(r, nameKey))
+          && request.resource.data.participantId == request.auth.uid;
+        allow update: if false;
+        allow delete: if signedIn()
+          && get(roomRef(r)).data.phase == 'lobby'
+          && (isAdmin(r) || resource.data.participantId == request.auth.uid);
+      }
+
+      match /songs/{songId} {
+        allow read: if signedIn();
+        allow write: if isAdmin(r)
+          && get(roomRef(r)).data.phase in ['config', 'lobby', 'live'];
+      }
+
+      match /performances/{p} {
+        allow read: if signedIn();
+        allow write: if isAdmin(r)
+          && get(roomRef(r)).data.phase in ['config', 'lobby', 'live'];
+      }
+    }
+  }
+}
