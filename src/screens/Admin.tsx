@@ -10,6 +10,7 @@ import {
   renameParticipant,
   savePerformance,
   saveSong,
+  shufflePendingPerformances,
   setPerformanceStatus,
   setPhase,
 } from '../lib/actions'
@@ -250,9 +251,30 @@ export function Admin({ roomId, uid, onExit }: { roomId: string; uid: string; on
 
       {tab === 'actuaciones' && (
         <div className="space-y-4">
-          <Button full variant="gold" disabled={!live && room.phase === 'finished'} onClick={() => openPerfDraft()}>
-            ➕ Añadir actuación
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              full
+              variant="gold"
+              disabled={room.phase === 'finished'}
+              onClick={() => openPerfDraft()}
+            >
+              ➕ Añadir actuación
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={busy || room.phase === 'finished' || nextPending === null || performances.docs.filter((p) => p.status === 'pending').length < 2}
+              onClick={() =>
+                void run(() =>
+                  shufflePendingPerformances(
+                    roomId,
+                    performances.docs.filter((p) => p.status === 'pending'),
+                  ),
+                )
+              }
+            >
+              🎲 Mezclar
+            </Button>
+          </div>
 
           {perfDraft && (
             <Card className="space-y-3">

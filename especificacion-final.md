@@ -45,7 +45,7 @@ No necesita cuenta ni contraseña: al crear la partida se le asigna un UID anón
 - Ver quién ha entrado, corregir apodos y dar de baja a alguien antes de empezar.
 - Añadir, editar y borrar canciones.
 - Crear solistas, dúos, grupos y retos.
-- Asignar canciones a mano y fijar el orden.
+- Asignar canciones a mano, fijar el orden o mezclar aleatoriamente las actuaciones pendientes.
 - Revelar actuaciones con cuenta atrás de 5 s.
 - Marcar cada actuación como iniciada, finalizada o saltada.
 - Finalizar el concurso.
@@ -242,7 +242,7 @@ Indicador de conexión, reconexión automática de Firestore y mensaje claro si 
 4. El admin añade, edita y borra canciones.
 5. El admin asigna canciones manualmente.
 6. Se crean solistas, dúos, grupos y retos musicales.
-7. El admin fija y cambia el orden antes de empezar.
+7. El admin fija, cambia o mezcla aleatoriamente el orden de las pendientes antes de empezar (o entre actuaciones).
 8. «Siguiente actuación» muestra presentación y cuenta atrás de 5 s.
 9. Los participantes ven sus actuaciones en cuanto se revelan.
 10. El admin inicia, finaliza y salta actuaciones.

@@ -176,6 +176,24 @@ export async function movePerformance(
   await batch.commit()
 }
 
+export async function shufflePendingPerformances(
+  roomId: string,
+  pending: { id: string; order: number }[],
+) {
+  if (pending.length < 2) return
+  const orders = pending.map((p) => p.order)
+  const shuffled = [...pending]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+  const batch = writeBatch(db)
+  shuffled.forEach((p, index) => {
+    batch.update(performanceRef(roomId, p.id), { order: orders[index] })
+  })
+  await batch.commit()
+}
+
 export async function setPhase(roomId: string, phase: Phase) {
   await updateDoc(roomRef(roomId), { phase })
 }
