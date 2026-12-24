@@ -108,12 +108,12 @@ rooms/{roomId}/performances/{performanceId}
 **Revelación**
 
 1. Papá Noel pulsa **SIGUIENTE ACTUACIÓN**.
-2. Ve la presentación en su móvil y una cuenta atrás visual de 5 segundos.
-3. Al terminar, escribe `status='revealed'` y `room.currentPerformanceId`.
-4. Los familiares ven al instante quién canta, la canción, los compañeros y el reto.
+2. En una sola escritura se marca `status='revealed'`, `room.currentPerformanceId` y `room.countdownStartedAt` (serverTimestamp).
+3. **Todos los móviles** (admin y familia) muestran la misma cuenta atrás visual de 5 s calculada desde `countdownStartedAt`; al terminar desaparece y aparece la actuación revelada.
+4. Al mezclar el orden, se escribe `countdownKind='shuffle'` y todos ven «Mezclando… 5…1»; el panel muestra el nuevo orden al acabar.
 5. Papá Noel marca `inProgress` y después `finished`. Siempre decide cuándo pasar a la siguiente.
 
-La cuenta atrás es **local**, no un temporizador de servidor: no hay relojes que sincronizar.
+No hay temporizador de servidor ni escrituras extra al terminar el contador: cada móvil calcula el tiempo restante a partir del instante guardado.
 
 **Alta de participante (2 escrituras)**
 
@@ -146,7 +146,8 @@ service cloud.firestore {
       allow update: if isAdmin(r)
         && resource.data.phase != 'finished'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-             'name','phase','currentPerformanceId'
+             'name','phase','currentPerformanceId',
+             'countdownKind','countdownPerformanceId','countdownStartedAt'
            ]);
       allow delete: if false;
 

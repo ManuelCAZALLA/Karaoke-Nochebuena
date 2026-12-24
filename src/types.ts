@@ -15,6 +15,9 @@ export interface Room {
   adminUid: string
   phase: Phase
   currentPerformanceId: string | null
+  countdownKind?: 'reveal' | 'shuffle' | null
+  countdownPerformanceId?: string | null
+  countdownStartedAt?: unknown
   createdAt?: unknown
 }
 

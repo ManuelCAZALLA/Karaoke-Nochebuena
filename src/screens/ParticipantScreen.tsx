@@ -1,7 +1,9 @@
 import type { Participant, Performance, Room, WithId } from '../types'
 import { useCollection, useDoc } from '../hooks/useFirestore'
+import { useCountdown } from '../hooks/useCountdown'
 import { statusLabel, typeIcon, typeLabel } from '../lib/utils'
 import { Badge, Button, Card, ConnectionBadge, Screen, Title } from '../ui'
+import { CountdownOverlay } from './CountdownOverlay'
 import { JoinRoom } from './JoinRoom'
 
 function PerformanceCard({
@@ -53,6 +55,7 @@ export function ParticipantScreen({
   const performances = useCollection<Performance>(`rooms/${roomId}/performances`, 'order')
 
   const room = roomState.data
+  const countdown = useCountdown(room ?? null)
   const fromCache = roomState.fromCache || me.fromCache || participants.fromCache || performances.fromCache
   const error = roomState.error || me.error || performances.error
 
@@ -165,6 +168,16 @@ export function ParticipantScreen({
             Volver al inicio
           </Button>
         </Card>
+      )}
+
+      {countdown && (
+        <CountdownOverlay
+          countdown={countdown}
+          performance={
+            performances.docs.find((p) => p.id === countdown.performanceId) ?? null
+          }
+          participants={participants.docs}
+        />
       )}
     </Screen>
   )

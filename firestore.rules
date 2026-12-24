@@ -28,7 +28,8 @@ service cloud.firestore {
       allow update: if isAdmin(r)
         && resource.data.phase != 'finished'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'name', 'phase', 'currentPerformanceId'
+          'name', 'phase', 'currentPerformanceId',
+          'countdownKind', 'countdownPerformanceId', 'countdownStartedAt'
         ]);
       allow delete: if false;
 

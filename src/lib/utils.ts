@@ -42,6 +42,15 @@ export const statusLabel: Record<PerformanceStatus, string> = {
   skipped: 'Saltada',
 }
 
+export function toMillis(value: unknown): number | null {
+  if (typeof value === 'number') return value
+  if (value && typeof value === 'object' && 'toMillis' in value) {
+    const fn = (value as { toMillis?: unknown }).toMillis
+    if (typeof fn === 'function') return (fn as () => number).call(value)
+  }
+  return null
+}
+
 export const typeIcon: Record<PerformanceType, string> = {
   solo: '🎤',
   duo: '🎤🎤',

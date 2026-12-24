@@ -191,6 +191,11 @@ export async function shufflePendingPerformances(
   shuffled.forEach((p, index) => {
     batch.update(performanceRef(roomId, p.id), { order: orders[index] })
   })
+  batch.update(roomRef(roomId), {
+    countdownKind: 'shuffle',
+    countdownPerformanceId: null,
+    countdownStartedAt: serverTimestamp(),
+  })
   await batch.commit()
 }
 
@@ -201,7 +206,12 @@ export async function setPhase(roomId: string, phase: Phase) {
 export async function revealPerformance(roomId: string, performanceId: string) {
   const batch = writeBatch(db)
   batch.update(performanceRef(roomId, performanceId), { status: 'revealed' })
-  batch.update(roomRef(roomId), { currentPerformanceId: performanceId })
+  batch.update(roomRef(roomId), {
+    currentPerformanceId: performanceId,
+    countdownKind: 'reveal',
+    countdownPerformanceId: performanceId,
+    countdownStartedAt: serverTimestamp(),
+  })
   await batch.commit()
 }
 

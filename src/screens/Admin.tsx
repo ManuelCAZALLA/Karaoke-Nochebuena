@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
   deactivateParticipant,
@@ -24,8 +24,9 @@ import type {
   WithId,
 } from '../types'
 import { useCollection, useDoc } from '../hooks/useFirestore'
+import { useCountdown } from '../hooks/useCountdown'
 import { Badge, Button, Card, ConnectionBadge, Field, Screen, Title, inputClass } from '../ui'
-import { RevealOverlay } from './RevealOverlay'
+import { CountdownOverlay } from './CountdownOverlay'
 
 type Tab = 'actuaciones' | 'participantes' | 'canciones'
 
@@ -54,7 +55,6 @@ export function Admin({ roomId, uid, onExit }: { roomId: string; uid: string; on
   const performances = useCollection<Performance>(`rooms/${roomId}/performances`, 'order')
 
   const [tab, setTab] = useState<Tab>('actuaciones')
-  const [revealing, setRevealing] = useState<WithId<Performance> | null>(null)
   const [perfDraft, setPerfDraft] = useState<PerfDraft | null>(null)
   const [songDraft, setSongDraft] = useState<SongDraft | null>(null)
   const [nameDrafts, setNameDrafts] = useState<Record<string, string>>({})
@@ -65,6 +65,7 @@ export function Admin({ roomId, uid, onExit }: { roomId: string; uid: string; on
   const isAdmin = room?.adminUid === uid
   const live = room?.phase === 'live'
   const nextPending = performances.docs.find((p) => p.status === 'pending') ?? null
+  const countdown = useCountdown(room ?? null)
   const joinUrl = `${window.location.origin}/join/${roomId}`
 
   const run = async (action: () => Promise<void>) => {
@@ -78,13 +79,6 @@ export function Admin({ roomId, uid, onExit }: { roomId: string; uid: string; on
       setBusy(false)
     }
   }
-
-  const onRevealDone = useCallback(() => {
-    const performance = revealing
-    setRevealing(null)
-    if (!performance) return
-    void run(() => revealPerformance(roomId, performance.id))
-  }, [revealing, roomId])
 
   if (roomState.loading && !room) {
     return (
@@ -214,7 +208,7 @@ export function Admin({ roomId, uid, onExit }: { roomId: string; uid: string; on
             full
             variant="gold"
             disabled={busy || !nextPending}
-            onClick={() => nextPending && setRevealing(nextPending)}
+            onClick={() => nextPending && void run(() => revealPerformance(roomId, nextPending.id))}
           >
             🎁 SIGUIENTE ACTUACIÓN
           </Button>
@@ -407,7 +401,11 @@ export function Admin({ roomId, uid, onExit }: { roomId: string; uid: string; on
                     Editar
                   </Button>
                   {p.status === 'pending' && (
-                    <Button variant="gold" disabled={busy} onClick={() => setRevealing(p)}>
+                    <Button
+                      variant="gold"
+                      disabled={busy}
+                      onClick={() => void run(() => revealPerformance(roomId, p.id))}
+                    >
                       Revelar
                     </Button>
                   )}
@@ -569,11 +567,13 @@ export function Admin({ roomId, uid, onExit }: { roomId: string; uid: string; on
         </div>
       )}
 
-      {revealing && (
-        <RevealOverlay
-          performance={revealing}
+      {countdown && (
+        <CountdownOverlay
+          countdown={countdown}
+          performance={
+            performances.docs.find((p) => p.id === countdown.performanceId) ?? null
+          }
           participants={participants.docs}
-          onComplete={onRevealDone}
         />
       )}
     </Screen>
